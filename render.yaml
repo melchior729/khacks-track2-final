@@ -1,0 +1,39 @@
+# Render Blueprint for the AMB-230 passport demo (one Python web service).
+#
+# The build regenerates the seed DB (amb230_passport.sqlite) from data/; it is
+# git-ignored, so it never comes from the repo. The app writes imports,
+# approvals and publications to that SQLite file, which is not persistent on
+# the free plan: it resets to the seed on every deploy, restart and spin-down.
+#
+# One process on purpose: reviewer sessions are held in memory.
+#
+# Imports run the deterministic rules extractor by default so the live demo
+# never waits on the model. To use Spur GLM instead, set
+# PASSPORT_IMPORT_EXTRACTOR=auto and fill OPENAI_API_KEY (imports take 1-3 min).
+services:
+  - type: web
+    name: amb230-passport
+    runtime: python
+    plan: free
+    buildCommand: cd generate-db && pip install -r requirements.txt && python -m passport preload
+    startCommand: cd generate-db && python -m app
+    healthCheckPath: /__health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: PASSPORT_HOST
+        value: 0.0.0.0
+      # trust Render's proxy so request URLs (QR code, redirects) are https
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: PASSPORT_IMPORT_EXTRACTOR
+        value: rules
+      # set after the first deploy, e.g. https://amb230-passport.onrender.com
+      - key: PASSPORT_PUBLIC_BASE_URL
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: https://ai.spuric.com/v1
+      - key: OPENAI_MODEL
+        value: spur-glm-5-3
+      - key: OPENAI_API_KEY
+        sync: false
