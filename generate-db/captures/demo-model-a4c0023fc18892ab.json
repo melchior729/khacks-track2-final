@@ -1,0 +1,24 @@
+{
+ "model": "demo-model",
+ "key": "a4c0023fc18892ab",
+ "saved_at": "2026-11-29T01:42:34",
+ "payload": {
+  "requirements": [
+   {
+    "field": "recycled_content",
+    "required_scope": "material_lot",
+    "quantity": 400,
+    "requires_supplier_document": true,
+    "evidence_quote": "Your recycled content of 30% looks like a typical or average value; for the passport we need the values for the actual aluminium lots used in our order, together with the source document from your aluminium supplier."
+   },
+   {
+    "field": "aluminium_origin",
+    "required_scope": "material_lot",
+    "quantity": 400,
+    "requires_supplier_document": false,
+    "evidence_quote": "Could you please confirm which specific lots will be used for the 400 pcs?"
+   }
+  ],
+  "order_references": []
+ }
+}

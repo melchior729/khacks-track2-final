@@ -1,0 +1,52 @@
+{
+ "model": "demo-model",
+ "key": "6f633289a7140395",
+ "saved_at": "2026-11-29T01:44:56",
+ "payload": {
+  "supplier_typical": [
+   {
+    "field": "recycled_content",
+    "raw_value": "30 %"
+   },
+   {
+    "field": "material_carbon_intensity",
+    "raw_value": "2,1 kg CO2e/kg (aluminium primaire québécois, hydroélectricité)"
+   }
+  ],
+  "material_lot": [
+   {
+    "lot_no": "26-0204",
+    "field": "recycled_content",
+    "raw_value": "30 %"
+   },
+   {
+    "lot_no": "26-0204",
+    "field": "material_carbon_intensity",
+    "raw_value": "2,1 kg CO2e/kg"
+   },
+   {
+    "lot_no": "26-0611",
+    "field": "recycled_content",
+    "raw_value": "0 %"
+   },
+   {
+    "lot_no": "26-0611",
+    "field": "material_carbon_intensity",
+    "raw_value": "8,6 kg CO2e/kg"
+   },
+   {
+    "lot_no": "26-0877",
+    "field": "recycled_content",
+    "raw_value": "35 %"
+   },
+   {
+    "lot_no": "26-0877",
+    "field": "material_carbon_intensity",
+    "raw_value": "1,9 kg CO2e/kg"
+   }
+  ],
+  "caveats": [
+   "Les valeurs environnementales doivent être déclarées par lot ; les valeurs typiques ne s'appliquent pas aux lots de billettes importées."
+  ]
+ }
+}
