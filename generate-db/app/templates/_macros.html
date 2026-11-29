@@ -1,0 +1,50 @@
+{% macro nav(active) -%}
+<nav>
+  <a href="/review" class="{{ 'active' if active == 'dashboard' }}">Orders</a>
+  <a href="/review/import" class="{{ 'active' if active == 'import' }}">Import</a>
+  <form method="post" action="/review/logout" class="inline"><button class="ghost">Sign out</button></form>
+</nav>
+{%- endmacro %}
+
+{% macro source_link(file_id, locator) -%}
+<a class="citesrc" href="/review/sources/{{ file_id }}?loc={{ locator | urlencode }}" target="_blank" title="opens the original document at the cited location">
+  <span class="citesrc-icon">↗</span>
+  <span>{{ locator }}</span>
+  <span class="fileid">[file {{ file_id }}]</span>
+</a>
+{%- endmacro %}
+
+{% macro claim_row(c) -%}
+<tr class="{{ 'approved' if c.is_approved }}">
+  <td class="num">{{ c.claim_id }}</td>
+  <td>{{ FIELD_LABELS.get(c.field, c.field) }}</td>
+  <td><span class="scope scope-{{ c.scope }}">{{ SCOPE_LABELS.get(c.scope, c.scope) }}</span></td>
+  <td class="value">{{ c.display }}{% if c.raw_value and c.raw_value != c.display %}<div class="raw">as written: “{{ c.raw_value }}”</div>{% endif %}</td>
+  <td>{% if c.is_approved %}<span class="badge ok">approved</span>{% endif %}</td>
+  <td class="src">{{ source_link(c.source_file_id, c.source_locator) }}</td>
+  <td class="mode">{{ c.extracted_by }}</td>
+</tr>
+{%- endmacro %}
+
+{% macro doc_context(doc_type) -%}
+{% set ctx_map = {
+  'product_spec_sheet': 'released spec sheet',
+  'order_acknowledgement': 'released spec as acknowledged on the order',
+  'passport_draft': 'internal DPP draft workbook',
+  'supplier_datasheet': 'supplier data sheet',
+  'mill_certificate': 'mill certificate',
+  'approved_supplier_list': 'approved supplier list',
+  'supplier_letter': 'supplier letter'
+} %}
+<span class="docctx">{{ ctx_map.get(doc_type, doc_type or '') }}</span>
+{%- endmacro %}
+
+{% macro evidence_status(c) -%}
+{% if c.is_approved %}
+<span class="badge ok">chosen - reports this value</span>
+{% elif c.was_chosen %}
+<span class="badge warn">superseded - earlier choice</span>
+{% else %}
+<span class="muted">candidate - awaiting reviewer</span>
+{%- endif %}
+{%- endmacro %}
