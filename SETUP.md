@@ -10,8 +10,12 @@ amb230_passport.sqlite       seeded reviewer DB (root; what the web app serves b
 amb230_passport.sqlite-journal   default seed's journal, safe to delete
 generate-db/                 FastAPI + Jinja2 app + importer (package `passport/`)
 generate-db/amb230_passport.sqlite  reset seed (pristine, before any demo imports)
-generate-db/.env             pre-filled for offline replay: PASSPORT_LLM_REPLAY_DIR=captures
-                             (hidden file — check "show hidden items" in Explorer)
+generate-db/.env             pre-configured: live Spur key (spur-glm-5-3) + offline replay
+                             dir (captures). Both work together: the two staged imports run
+                             instantly offline from replay; anything else (a different
+                             document) runs through the live key. Care: this is a shared
+                             sponsor credential — do not upload the file or paste the key
+                             anywhere public. (hidden file — check "show hidden items")
 generate-db/.env.example     what a real Spur key run looks like
 generate-db/captures/        recorded Spur replay captures (JSON files for two imports)
 data/Avonbrook/              every DB row cites a file here (4 personal-leaning files removed)
@@ -24,9 +28,9 @@ README.md                    data model + CLI quick start (lower-level)
 
 * Python 3.11+ on your PATH (3.13 works)
 * Any modern browser
-* Optional: a Spur API key (`OPENAI_API_KEY`) if you want live AI extraction
-  instead of replay mode. **Everything works offline without it** — the
-  `.env` in this bundle points at recorded captures.
+* Optional: nothing. The bundled `generate-db/.env` is pre-configured with a
+  live Spur key for anything the replay captures don't cover — the two staged
+  imports run instantly offline from `captures/`, no network required.
 
 ## 2. Full setup (copy-paste)
 
@@ -145,18 +149,21 @@ data/Avonbrook/        all cited source files (PDF/emails/xlsx)
 ## 6. AI vs offline mode (what to tell judges)
 
 The importer shows which mode it used:
-* **LLM mode** — your `OPENAI_API_KEY` (Spur) did the extraction of the buyer
-  email text + the French technical PDF (text-readable, no OCR), with
-  deterministic post-processing (ID matching, units, validation) after it.
-* **Replay mode** — the same prompts re-served from `generate-db/captures/`,
-  same result, no key needed. `.env` ships pointed here.
+* **Replay mode** — re-serves the two staged imports instantly from
+  `generate-db/captures/`, same result, no network. The shipped `.env` runs
+  this for the staged email and datasheet.
+* **LLM mode** — your live `OPENAI_API_KEY` (Spur) does grounded extraction
+  (buyer email text + text-readable PDF, no OCR), then deterministic
+  post-processing (ID matching, units, validation) runs after it.
 
-Change `generate-db/.env` to swap modes:
+As shipped, both are set at once: replay-registered prompts are served
+instantly; anything the captures don't cover goes through the live key.
+To change behavior, edit `generate-db/.env`:
 ```
-# replay (offline): already set
-PASSPORT_LLM_REPLAY_DIR=captures
-# live: set your key (comment out the replay line or it still replays)
-OPENAI_API_KEY=<your Spur key>
+# pure-offline demo (no network at all): comment out the key line
+# OPENAI_API_KEY=...
+# pure-live demo (every import through the LLM): comment out the replay line
+# PASSPORT_LLM_REPLAY_DIR=captures
 ```
 
 ## 7. Package smoke test (command line)
@@ -196,6 +203,10 @@ cut is the same story labelled in French.
   `data/Avonbrook/99_Misc/HR_export_contacts_DO_NOT_SHARE.xlsx`,
   `Fantasy_Hockey_Pool_2025-26.xlsx`, `Holiday_Party_2025.eml`,
   `Lunch_order_Friday.eml`. The app never needs them.
+* `generate-db/.env` carries a shared sponsor credential. Transfer this
+  bundle privately (as you are doing with the zip) and never push the `.env`
+  or paste the key into a public repo, screenshot, or chat. The `.gitignore`
+  blocks `.env` from git by design.
 * Port binding: if 8000 is taken, set `PASSPORT_PORT=8001` (or any free port)
   before launching.
 * Source files are served to reviewers only through the app (`/source/...`
