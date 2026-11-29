@@ -11,6 +11,7 @@ amb230_passport.sqlite-journal   default seed's journal, safe to delete
 generate-db/                 FastAPI + Jinja2 app + importer (package `passport/`)
 generate-db/amb230_passport.sqlite  reset seed (pristine, before any demo imports)
 generate-db/.env             pre-filled for offline replay: PASSPORT_LLM_REPLAY_DIR=captures
+                             (hidden file — check "show hidden items" in Explorer)
 generate-db/.env.example     what a real Spur key run looks like
 generate-db/captures/        recorded Spur replay captures (JSON files for two imports)
 data/Avonbrook/              every DB row cites a file here (4 personal-leaning files removed)
