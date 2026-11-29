@@ -28,7 +28,7 @@ def main() -> None:
     except ImportError:
         pass
     else:
-        load_dotenv(Path(__file__).resolve().parent / ".env", override=False)
+        load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)  # generate-db/.env
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     uvicorn.run("app.server:app", host=_host(), port=_port(), reload=False)
 
