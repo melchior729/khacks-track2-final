@@ -3,6 +3,41 @@
 SQLite database for the AMB-230 Digital Product Passport demo (K-Dub Hacks 2026), built from the
 Avonbrook Precision Works (Example) Inc. dataset. All companies, people and documents in the dataset are fictitious.
 
+## Live demo (Track A: Digital Product Passport)
+
+- **Website:** https://amb230-passport.onrender.com (free hosting: the first visit after a quiet spell can take ~50 s)
+- **Reviewer login:** the login page has demo buttons. Reviewer `Paul Beaudry` / `demo`, buyer `Amelie Gagnon` / `demo`
+- **Public passport:** https://amb230-passport.onrender.com/passport/AMB-230 (shows "not published" until a reviewer publishes it in the demo)
+- **Demo video:** EN and FR cuts in [`deliverables/`](deliverables/)
+- The live site starts from the clean seed on every restart, so each judge sees the full story: import → review → approve → publish → QR.
+
+## Architecture
+
+```
+data/Avonbrook/ (company-controlled files: PDFs, spreadsheets, emails, FR supplier docs)
+  → generate-db/passport  preload: schema + importer, every row cites file + page/sheet/range
+  → SQLite (claims per source, review_decisions, order_requirements, publications; FTS5 search)
+  → live import: buyer email + French datasheet → LLM extraction → deterministic checks
+       (ID matching, units, validation, conflict detection) → claims marked for review
+  → FastAPI reviewer workspace (/review): side-by-side evidence, approve, follow-ups, publish
+  → public passport snapshot (/passport/AMB-230 + QR): approved values and permitted source labels only
+```
+
+Details: [plan/architecture.md](plan/architecture.md) and [plan/demo-and-data.md](plan/demo-and-data.md).
+
+## Models and services
+
+- **Spur AI** (`spur-glm-5-3`, OpenAI-compatible API at `https://ai.spuric.com/v1`) extracts requirements from the buyer's email and supplier-typical vs named-lot values from the French technical sheet.
+- The hosted demo **replays recorded Spur responses** from `generate-db/captures/` (stamped `replay of llm:demo-model`), so imports are instant and need no key. Set `OPENAI_API_KEY` and remove `PASSPORT_LLM_REPLAY_DIR` for live calls.
+- FastAPI + Jinja2, SQLite (FTS5), PyMuPDF, openpyxl, qrcode. Hosted on Render ([`render.yaml`](render.yaml)).
+
+## What we'd build next
+
+- **CUSMA content tracker on the same data:** reuse the cited supplier, lot and origin claims to estimate regional value content and flag unknown-origin inputs (prove it once, reuse it twice).
+- **Read scanned evidence:** a vision/OCR pass for scanned mill certificates, invoices and delivery slips, which the demo currently shows only as seeded records.
+- **An MCP server for buyers' agents:** "show me the passport for AMB-230" or "which lots back this recycled-content figure?", answered with citations.
+- **Persistent storage and a company-owned vault:** keep the files in storage the company controls (e.g. behind a headless CMS such as Payload) with this API on top, and keep the DB on a persistent disk.
+
 ```
 amb230_passport.sqlite   ready-to-use database (preloaded state, before the live demo imports)
 data/Avonbrook/      original event files; every DB row cites one of them
