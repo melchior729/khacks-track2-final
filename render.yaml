@@ -7,9 +7,10 @@
 #
 # One process on purpose: reviewer sessions are held in memory.
 #
-# Imports run the deterministic rules extractor by default so the live demo
-# never waits on the model. To use Spur GLM instead, set
-# PASSPORT_IMPORT_EXTRACTOR=auto and fill OPENAI_API_KEY (imports take 1-3 min).
+# Imports replay the recorded Spur GLM answers in generate-db/captures/, so
+# the demo imports are instant and need no key (rows show "replay of
+# llm:demo-model"). For live GLM, set OPENAI_MODEL=spur-glm-5-3, fill
+# OPENAI_API_KEY and delete PASSPORT_LLM_REPLAY_DIR (imports take 1-3 min).
 services:
   - type: web
     name: amb230-passport
@@ -27,13 +28,16 @@ services:
       - key: FORWARDED_ALLOW_IPS
         value: "*"
       - key: PASSPORT_IMPORT_EXTRACTOR
-        value: rules
+        value: auto
+      - key: PASSPORT_LLM_REPLAY_DIR
+        value: captures
       # set after the first deploy, e.g. https://amb230-passport.onrender.com
       - key: PASSPORT_PUBLIC_BASE_URL
         sync: false
       - key: OPENAI_BASE_URL
         value: https://ai.spuric.com/v1
+      # must match the capture tag for replay
       - key: OPENAI_MODEL
-        value: spur-glm-5-3
+        value: demo-model
       - key: OPENAI_API_KEY
         sync: false
